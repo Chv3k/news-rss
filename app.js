@@ -24,7 +24,8 @@ const state = {
   articles: [],
   selected: new Set(),
   trigger: null,
-  scrollY: 0,
+  pageScrollY: 0,
+  pageLocked: false,
 };
 
 const elements = {
@@ -40,6 +41,10 @@ const elements = {
   dialogLink: document.getElementById('article-dialog-link'),
   dialogClose: document.getElementById('article-dialog-close'),
 };
+
+// Нативный фокус уходит в первую фокусируемую кнопку внизу и прокручивает разбор
+// к концу, поэтому фокус ставим на сам диалог: разбор открывается с начала.
+elements.dialog.tabIndex = -1;
 
 function normalizeText(value) {
   return String(value || '').replace(/\s+/g, ' ').trim();
@@ -383,9 +388,32 @@ function updateView() {
     : `Всего новостей: ${state.articles.length}.`;
 }
 
+function lockPage() {
+  const root = document.documentElement;
+  const scrollbarGap = Math.max(0, window.innerWidth - root.clientWidth);
+
+  state.pageScrollY = window.scrollY;
+  root.style.setProperty('--page-offset', `-${state.pageScrollY}px`);
+  root.style.setProperty('--scrollbar-gap', `${scrollbarGap}px`);
+  root.classList.add('modal-open');
+  state.pageLocked = true;
+}
+
+function restoreAfterDialog() {
+  if (!state.pageLocked) return;
+  const root = document.documentElement;
+
+  state.pageLocked = false;
+  root.classList.remove('modal-open');
+  root.style.removeProperty('--page-offset');
+  root.style.removeProperty('--scrollbar-gap');
+  window.scrollTo(0, state.pageScrollY);
+  if (state.trigger && state.trigger.isConnected) state.trigger.focus({ preventScroll: true });
+  state.trigger = null;
+}
+
 function openArticle(article, trigger) {
   state.trigger = trigger;
-  state.scrollY = window.scrollY;
 
   elements.dialogTitle.textContent = article.title;
   if (article.categories.length) elements.dialogChips.replaceChildren(createChips(article.categories));
@@ -404,16 +432,15 @@ function openArticle(article, trigger) {
     elements.dialogLink.hidden = true;
   }
 
+  lockPage();
   elements.dialog.showModal();
+  elements.dialog.scrollTop = 0;
+  elements.dialog.focus();
 }
 
 function closeDialog() {
   elements.dialog.close();
-}
-
-function restoreAfterDialog() {
-  if (state.trigger && state.trigger.isConnected) state.trigger.focus();
-  window.scrollTo(0, state.scrollY);
+  restoreAfterDialog();
 }
 
 function showError(error) {

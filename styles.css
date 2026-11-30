@@ -35,6 +35,20 @@ body {
   font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
+/* Пока открыт разбор, страница под ним не двигается: iOS прокручивает задний фон
+   через overflow, поэтому body фиксируется. Смещение на текущую прокрутку и ширина
+   без исчезнувшей полосы прокрутки приходят из app.js. */
+html.modal-open {
+  overflow: hidden;
+}
+
+html.modal-open body {
+  position: fixed;
+  top: var(--page-offset, 0px);
+  left: 0;
+  width: calc(100% - var(--scrollbar-gap, 0px));
+}
+
 a {
   color: var(--accent);
 }
@@ -240,11 +254,15 @@ main,
 .article-dialog {
   width: min(680px, calc(100vw - 24px));
   max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 48px);
   padding: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
 }
 
 .article-dialog::backdrop {
