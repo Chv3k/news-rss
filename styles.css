@@ -270,6 +270,26 @@ main,
   margin: 0 0 12px;
 }
 
+.article-figure {
+  margin: 0 0 12px;
+}
+
+.article-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.article-figure figcaption {
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
 .article-dialog-actions {
   display: flex;
   flex-wrap: wrap;

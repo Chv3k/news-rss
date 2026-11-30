@@ -8,10 +8,13 @@ const DROP_TAGS = 'script, style, noscript, template, iframe, object, embed, svg
 const BLOCK_TAGS = new Set([
   'P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
   'LI', 'UL', 'OL', 'DL', 'DT', 'DD',
-  'BLOCKQUOTE', 'PRE', 'FIGURE', 'FIGCAPTION',
+  'BLOCKQUOTE', 'PRE',
   'DIV', 'SECTION', 'ARTICLE', 'HEADER', 'FOOTER', 'ASIDE', 'MAIN',
   'TABLE', 'THEAD', 'TBODY', 'TFOOT', 'TR', 'TD', 'TH', 'HR',
 ]);
+
+const BLOCK_PARAGRAPH = 'paragraph';
+const BLOCK_FIGURE = 'figure';
 
 const TAGS_PARAGRAPH_PATTERN = /^\[[^\]]*\]$/;
 const NO_SPACE_BEFORE_PATTERN = /^[,.;:!?…)\]}»"']/;
@@ -53,6 +56,11 @@ function safeLink(value) {
   }
 }
 
+function safeHttpsLink(value) {
+  const href = safeLink(value);
+  return href.startsWith('https://') ? href : '';
+}
+
 function truncateAtWord(text, maxLength) {
   if (text.length <= maxLength) return text;
   const cut = text.slice(0, maxLength);
@@ -72,8 +80,59 @@ function summarizeParagraph(paragraph) {
   return truncateAtWord(summary, LEAD_MAX_LENGTH);
 }
 
-function splitParagraphs(root) {
-  const paragraphs = [];
+function readCaption(element) {
+  const parts = [];
+  let pending = '';
+
+  const flush = () => {
+    const text = normalizeText(pending);
+    if (text) parts.push({ text, href: '' });
+    pending = '';
+  };
+
+  const visit = (node) => {
+    for (const child of Array.from(node.childNodes)) {
+      if (child.nodeType === Node.TEXT_NODE) {
+        pending += child.nodeValue;
+        continue;
+      }
+      if (child.nodeType !== Node.ELEMENT_NODE) continue;
+      if (child.tagName === 'A') {
+        const text = normalizeText(child.textContent);
+        if (!text) continue;
+        const href = safeHttpsLink(child.getAttribute('href'));
+        if (!href) {
+          pending += text;
+          continue;
+        }
+        flush();
+        parts.push({ text, href });
+        continue;
+      }
+      pending += child.textContent;
+    }
+  };
+
+  visit(element);
+  flush();
+  return parts;
+}
+
+function readFigure(figure) {
+  const images = Array.from(figure.children).filter((child) => child.tagName === 'IMG');
+  const captions = Array.from(figure.children).filter((child) => child.tagName === 'FIGCAPTION');
+  if (images.length !== 1 || captions.length !== 1) return null;
+
+  const source = safeHttpsLink(images[0].getAttribute('src'));
+  const alt = normalizeText(images[0].getAttribute('alt'));
+  const caption = readCaption(captions[0]);
+  if (!source || !alt || !caption.length) return null;
+
+  return { type: BLOCK_FIGURE, source, alt, caption };
+}
+
+function splitContent(root) {
+  const blocks = [];
   let pending = '';
 
   const append = (text) => {
@@ -84,11 +143,11 @@ function splitParagraphs(root) {
 
   const flush = () => {
     const text = normalizeText(pending);
-    if (text) paragraphs.push(text);
+    if (text) blocks.push({ type: BLOCK_PARAGRAPH, text });
     pending = '';
   };
 
-  const visit = (node) => {
+  const visit = (node, topLevel) => {
     for (const child of Array.from(node.childNodes)) {
       if (child.nodeType === Node.TEXT_NODE) {
         append(child.nodeValue);
@@ -96,13 +155,19 @@ function splitParagraphs(root) {
       }
       if (child.nodeType !== Node.ELEMENT_NODE) continue;
       const tag = child.tagName.toUpperCase();
+      if (tag === 'FIGURE') {
+        flush();
+        const figure = topLevel ? readFigure(child) : null;
+        if (figure) blocks.push(figure);
+        continue;
+      }
       if (tag === 'BR') {
         flush();
         continue;
       }
       if (BLOCK_TAGS.has(tag)) {
         flush();
-        visit(child);
+        visit(child, false);
         flush();
         continue;
       }
@@ -110,9 +175,9 @@ function splitParagraphs(root) {
     }
   };
 
-  visit(root);
+  visit(root, true);
   flush();
-  return paragraphs;
+  return blocks;
 }
 
 function extractContent(descriptionHtml) {
@@ -123,10 +188,10 @@ function extractContent(descriptionHtml) {
   const lead = leadElement ? normalizeText(leadElement.textContent) : '';
   if (leadElement) leadElement.remove();
 
-  const paragraphs = splitParagraphs(doc.body);
-  if (paragraphs.length && TAGS_PARAGRAPH_PATTERN.test(paragraphs[0])) paragraphs.shift();
+  const blocks = splitContent(doc.body);
+  if (blocks.length && blocks[0].type === BLOCK_PARAGRAPH && TAGS_PARAGRAPH_PATTERN.test(blocks[0].text)) blocks.shift();
 
-  return { lead, paragraphs };
+  return { lead, blocks };
 }
 
 function parseDate(value) {
@@ -158,7 +223,8 @@ function readArticle(item) {
   const descriptionElement = item.querySelector('description');
   const content = extractContent(descriptionElement ? descriptionElement.textContent : '');
   const hasLead = Boolean(content.lead);
-  const lead = hasLead ? content.lead : summarizeParagraph(content.paragraphs[0] || '');
+  const firstParagraph = content.blocks.find((block) => block.type === BLOCK_PARAGRAPH);
+  const lead = hasLead ? content.lead : summarizeParagraph(firstParagraph ? firstParagraph.text : '');
 
   return {
     title,
@@ -166,7 +232,7 @@ function readArticle(item) {
     categories,
     lead,
     hasLead,
-    paragraphs: content.paragraphs,
+    blocks: content.blocks,
     publishedLabel: pubDate ? formatDate(pubDate) : '',
     publishedIso: pubDate ? pubDate.toISOString() : '',
   };
@@ -224,6 +290,43 @@ function createCard(article) {
 
   card.addEventListener('click', () => openArticle(article, button));
   return card;
+}
+
+function createCaption(parts) {
+  const caption = document.createElement('figcaption');
+  let previous = '';
+  for (const part of parts) {
+    if (previous && !NO_SPACE_BEFORE_PATTERN.test(part.text)) caption.append(' ');
+    if (part.href) {
+      const link = document.createElement('a');
+      link.href = part.href;
+      link.textContent = part.text;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      caption.append(link);
+    } else {
+      caption.append(part.text);
+    }
+    previous = part.text;
+  }
+  return caption;
+}
+
+function createContentBlock(block) {
+  if (block.type === BLOCK_PARAGRAPH) {
+    const paragraph = document.createElement('p');
+    paragraph.textContent = block.text;
+    return paragraph;
+  }
+
+  const figure = document.createElement('figure');
+  figure.className = 'article-figure';
+  const image = document.createElement('img');
+  image.src = block.source;
+  image.alt = block.alt;
+  image.loading = 'lazy';
+  figure.append(image, createCaption(block.caption));
+  return figure;
 }
 
 function renderCards(articles) {
@@ -291,11 +394,7 @@ function openArticle(article, trigger) {
   elements.dialogLead.textContent = article.hasLead ? article.lead : '';
   elements.dialogLead.hidden = !article.hasLead;
 
-  elements.dialogText.replaceChildren(...article.paragraphs.map((paragraph) => {
-    const element = document.createElement('p');
-    element.textContent = paragraph;
-    return element;
-  }));
+  elements.dialogText.replaceChildren(...article.blocks.map(createContentBlock));
 
   if (article.link) {
     elements.dialogLink.href = article.link;
