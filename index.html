@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Новости ИИ и его применения</title>
+  <meta name="description" content="Лента о применении искусственного интеллекта: исследования, модели ИИ, машинное зрение, робототехника, инженерное и производственное применение.">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="alternate" type="application/rss+xml" title="Новости ИИ и его применения" href="./feed.xml">
+</head>
+<body>
+  <header class="site-header">
+    <h1 class="site-title">Новости ИИ и его применения</h1>
+    <p class="site-note">Исследования, модели, машинное зрение, робототехника, инженерия и производство. Данные — RSS-лента.</p>
+    <a class="rss-link" href="./feed.xml">RSS-лента</a>
+  </header>
+
+  <main>
+    <section class="filters" aria-labelledby="filters-title">
+      <div class="filters-header">
+        <h2 id="filters-title" class="filters-title">Теги</h2>
+        <button type="button" id="filter-reset" class="button button-secondary" disabled>Сбросить</button>
+      </div>
+      <div id="filter-list" class="filter-list"></div>
+      <p class="filters-note">Новость показывается, если совпал любой из выбранных тегов.</p>
+    </section>
+
+    <p id="feed-status" class="feed-status" role="status" aria-live="polite"></p>
+
+    <section id="feed-list" class="feed-list" aria-label="Новости"></section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Записи собираются по запросу и проверяются вручную. Лента доступна по адресу <a href="./feed.xml">./feed.xml</a>.</p>
+  </footer>
+
+  <dialog id="article-dialog" class="article-dialog" aria-labelledby="article-dialog-title">
+    <article class="article-dialog-body">
+      <h2 id="article-dialog-title" class="article-dialog-title"></h2>
+      <div id="article-dialog-chips" class="article-dialog-chips"></div>
+      <p id="article-dialog-lead" class="article-dialog-lead"></p>
+      <div id="article-dialog-text" class="article-dialog-text"></div>
+      <div class="article-dialog-actions">
+        <a id="article-dialog-link" class="button button-primary" href="#" target="_blank" rel="noopener noreferrer" hidden>Открыть оригинал</a>
+        <button type="button" id="article-dialog-close" class="button button-secondary">Закрыть</button>
+      </div>
+    </article>
+  </dialog>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
