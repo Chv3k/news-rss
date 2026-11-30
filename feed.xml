@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Локальный тестовый поток для проверки в читалке. Канал не публикуется, адрес канала — заглушка. -->
+<rss version="2.0">
+  <channel>
+    <title>Новости ИИ, робототехники и производства</title>
+    <link>https://chv3k.github.io/news-rss/</link>
+    <description>Тестовый поток из пяти новостей об искусственном интеллекте, робототехнике и производстве. Ссылки ведут на первоисточники, адрес канала — заглушка.</description>
+    <language>ru</language>
+    <item>
+      <title>Яндекс запустил рободоставку в Самаре с первого дня работы Лавки</title>
+      <link>https://www.yandex.ru/company/news/26-11-2026-02</link>
+      <guid isPermaLink="true">https://www.yandex.ru/company/news/26-11-2026-02</guid>
+      <pubDate>Thu, 26 Nov 2026 00:00:00 GMT</pubDate>
+      <category>Робототехника</category>
+      <category>Машинное зрение</category>
+      <category>Яндекс</category>
+      <category>Отечественная разработка</category>
+      <description>Лавка открылась в Самаре 26 ноября 2026 года, и роверы вышли на маршруты в первый же день. Раньше в новых городах сначала запускали курьеров, а роботов подключали позже; в Самаре это стало возможно благодаря серийному производству роверов четвёртого поколения. Камеры и лидар передают данные нейросетевому планировщику: он прогнозирует обстановку и строит траекторию. Планировщик работает с весны, новость — о запуске в городе, а не о новой модели. &lt;a href="https://www.yandex.ru/company/news/26-11-2026-02"&gt;Первоисточник&lt;/a&gt;</description>
+    </item>
+    <item>
+      <title>Siemens разрабатывает робота для распаковки поставок на заводе электроники</title>
+      <link>https://press.siemens.com/global/en/pressrelease/siemens-advances-its-automation-portfolio-toward-ai-powered-autonomous-production</link>
+      <guid isPermaLink="true">https://press.siemens.com/global/en/pressrelease/siemens-advances-its-automation-portfolio-toward-ai-powered-autonomous-production</guid>
+      <pubDate>Tue, 24 Nov 2026 00:00:00 GMT</pubDate>
+      <category>Производство</category>
+      <category>Робототехника</category>
+      <category>Машинное зрение</category>
+      <category>Siemens</category>
+      <description>На заводе Siemens в Эрлангене неоднородную упаковку комплектующих по-прежнему во многом распаковывают вручную. Камеры показывают роботу расположение груза, а модель выбирает действия: открыть коробку и извлечь катушки. Это разработка, а не серийное внедрение; данных о скорости и доле успешно обработанных коробок нет. &lt;a href="https://press.siemens.com/global/en/pressrelease/siemens-advances-its-automation-portfolio-toward-ai-powered-autonomous-production"&gt;Первоисточник&lt;/a&gt;</description>
+    </item>
+    <item>
+      <title>KRAFTON открыла веса языковой модели Raon-1 mini</title>
+      <link>https://huggingface.co/KRAFTON/Raon-1-mini</link>
+      <guid isPermaLink="true">https://huggingface.co/KRAFTON/Raon-1-mini</guid>
+      <category>Искусственный интеллект</category>
+      <category>Машинное обучение</category>
+      <category>KRAFTON</category>
+      <description>Модель обучена с нуля, веса открыты по лицензии Apache 2.0: всего 28,8 млрд параметров, из них 4,3 млрд активны на токен. Модель предназначена в том числе для длинных диалогов и работы с инструментами. По данным разработчика, конкретный квантованный вариант держит полное окно контекста на 20 ГиБ видеопамяти; это не универсальное требование. &lt;a href="https://huggingface.co/KRAFTON/Raon-1-mini"&gt;Первоисточник&lt;/a&gt;</description>
+    </item>
+    <item>
+      <title>Google Research показала, как трансформер может выборочно обращаться к ранним слоям</title>
+      <link>https://research.google/blog/supercharging-transformer-residual-connections/</link>
+      <guid isPermaLink="true">https://research.google/blog/supercharging-transformer-residual-connections/</guid>
+      <category>Машинное обучение</category>
+      <category>Google</category>
+      <description>DeepCrossAttention позволяет сети для каждого токена выбирать полезные представления предыдущих слоёв вместо обычного сложения входа и выхода. В одном языковом эксперименте 30 слоёв дали лучший результат, чем 42 обычных слоя при той же ширине. Цена — нагрузка на пропускную способность памяти. Публикация рассказывает о работе с ICML 2025, а не о новой модели. &lt;a href="https://research.google/blog/supercharging-transformer-residual-connections/"&gt;Первоисточник&lt;/a&gt;</description>
+    </item>
+    <item>
+      <title>Anthropic запустила Claude Ship для проверки и доработки изменений на GitHub</title>
+      <link>https://claude.com/resources/articles/introducing-claude-ship</link>
+      <guid isPermaLink="true">https://claude.com/resources/articles/introducing-claude-ship</guid>
+      <pubDate>Mon, 23 Nov 2026 00:00:00 GMT</pubDate>
+      <category>Искусственный интеллект</category>
+      <category>Разработка ПО</category>
+      <category>Anthropic</category>
+      <description>Claude Ship связывает проверку pull request, исправление проблем и одобрение по правилам команды; команда определяет, где обязательно рассмотрение человеком. Сервис доступен для GitHub на тарифах Claude Team и Enterprise, новые компоненты работают в бета-версии. &lt;a href="https://claude.com/resources/articles/introducing-claude-ship"&gt;Первоисточник&lt;/a&gt;</description>
+    </item>
+  </channel>
+</rss>
